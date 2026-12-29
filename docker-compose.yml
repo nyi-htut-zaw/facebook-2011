@@ -1,0 +1,47 @@
+services:
+  web:
+    build: .
+    container_name: thefacebook-php
+    restart: unless-stopped
+    ports:
+      - "8080:80"
+    environment:
+      # Option A (default in Docker Compose): Connect to the bundled `postgres` service below.
+      # Option B (connect to your Windows Local PostgreSQL on port 5432):
+      #   Change DB_HOST to `host.docker.internal` and DB_PASS to your local Postgres password.
+      DB_HOST: ${DOCKER_DB_HOST:-postgres}
+      DB_PORT: ${DOCKER_DB_PORT:-5432}
+      DB_NAME: ${DB_NAME:-thefacebook}
+      DB_USER: ${DB_USER:-postgres}
+      DB_PASS: ${DB_PASS:-postgres}
+      AUTO_BOOTSTRAP_SCHEMA: "true"
+      AUTO_SEED_DEMO_DATA: "true"
+    extra_hosts:
+      - "host.docker.internal:host-gateway"
+    volumes:
+      - .:/var/www/html
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  postgres:
+    image: postgres:17-alpine
+    container_name: thefacebook-postgres
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: thefacebook
+    # Mapped to 5433 on host so it never conflicts with your local Windows PostgreSQL on 5432
+    ports:
+      - "5433:5432"
+    volumes:
+      - thefacebook_pgdata:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d thefacebook"]
+      interval: 5s
+      timeout: 3s
+      retries: 10
+
+volumes:
+  thefacebook_pgdata:

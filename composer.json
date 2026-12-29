@@ -1,0 +1,11 @@
+{
+  "name": "thefacebook/thefacebook-2004",
+  "description": "Authentic 2004 [ thefacebook ] written in pure PHP 8 + PostgreSQL (PDO)",
+  "type": "project",
+  "license": "MIT",
+  "require": {
+    "php": ">=8.1",
+    "ext-pdo": "*",
+    "ext-pdo_pgsql": "*"
+  }
+}
